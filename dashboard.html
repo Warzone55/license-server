@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>LicenseVault</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#050810;--surface:#0b1120;--border:#1a2a4a;--accent:#00e5ff;--accent2:#ff3c6e;--text:#c8d8f0;--muted:#4a6080;--green:#00ff88;--red:#ff3c6e;--yellow:#ffcc00;--mono:'Share Tech Mono',monospace;--head:'Rajdhani',sans-serif;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:var(--mono);min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,229,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+.page{position:relative;z-index:1;}
+#auth-page{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;}
+.auth-box{background:var(--surface);border:1px solid var(--border);border-top:2px solid var(--accent);width:100%;max-width:420px;padding:40px;box-shadow:0 0 60px rgba(0,229,255,.08);}
+.logo{font-family:var(--head);font-size:28px;font-weight:700;color:var(--accent);letter-spacing:4px;text-transform:uppercase;margin-bottom:4px;}
+.logo span{color:var(--accent2);}
+.subtitle{color:var(--muted);font-size:11px;letter-spacing:3px;text-transform:uppercase;margin-bottom:36px;}
+.form-group{margin-bottom:18px;}
+label{display:block;font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:8px;}
+input,select{width:100%;background:rgba(0,229,255,.04);border:1px solid var(--border);color:var(--text);padding:12px 14px;font-family:var(--mono);font-size:14px;outline:none;transition:border-color .2s;}
+input:focus,select:focus{border-color:var(--accent);}
+.btn{width:100%;padding:14px;background:transparent;border:1px solid var(--accent);color:var(--accent);font-family:var(--head);font-size:15px;font-weight:700;letter-spacing:3px;text-transform:uppercase;cursor:pointer;transition:all .2s;margin-top:8px;}
+.btn:hover{background:var(--accent);color:var(--bg);}
+.btn-danger{border-color:var(--red);color:var(--red);}
+.btn-danger:hover{background:var(--red);color:#fff;}
+.switch-link{text-align:center;margin-top:20px;font-size:12px;color:var(--muted);}
+.switch-link a{color:var(--accent);cursor:pointer;}
+.error-msg{background:rgba(255,60,110,.1);border:1px solid rgba(255,60,110,.3);color:var(--red);padding:10px 14px;font-size:12px;margin-bottom:16px;display:none;}
+.success-msg{background:rgba(0,255,136,.08);border:1px solid rgba(0,255,136,.3);color:var(--green);padding:10px 14px;font-size:12px;margin-bottom:16px;display:none;}
+#dash-page{display:none;min-height:100vh;}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 30px;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:100;}
+.topbar-logo{font-family:var(--head);font-size:20px;font-weight:700;letter-spacing:3px;}
+.topbar-logo span{color:var(--accent);}
+.user-info{display:flex;align-items:center;gap:16px;font-size:13px;color:var(--muted);}
+.user-info strong{color:var(--accent);}
+.logout-btn{background:transparent;border:1px solid var(--border);color:var(--muted);padding:6px 14px;font-family:var(--mono);font-size:11px;cursor:pointer;letter-spacing:2px;text-transform:uppercase;transition:all .2s;}
+.logout-btn:hover{border-color:var(--red);color:var(--red);}
+.dash-body{padding:30px;max-width:1100px;margin:0 auto;}
+.section{background:var(--surface);border:1px solid var(--border);margin-bottom:24px;}
+.section-header{padding:16px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.section-title{font-family:var(--head);font-size:14px;letter-spacing:3px;text-transform:uppercase;color:var(--accent);}
+.section-body{padding:24px;}
+.create-row{display:grid;grid-template-columns:1fr 1fr auto;gap:16px;align-items:end;}
+.codes-output{background:rgba(0,229,255,.04);border:1px solid var(--border);padding:16px;margin-top:16px;display:none;}
+.code-list{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;}
+.code-badge{background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.2);color:var(--accent);padding:8px 14px;font-size:14px;letter-spacing:2px;cursor:pointer;transition:all .15s;}
+.code-badge:hover{background:rgba(0,229,255,.2);}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px;}
+.stat-card{background:var(--surface);border:1px solid var(--border);padding:20px 24px;}
+.stat-num{font-family:var(--head);font-size:36px;font-weight:700;}
+.stat-card.c1 .stat-num{color:var(--accent);}
+.stat-card.c2 .stat-num{color:var(--green);}
+.stat-card.c3 .stat-num{color:var(--red);}
+.stat-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-top:4px;}
+.lic-table{width:100%;border-collapse:collapse;font-size:13px;}
+.lic-table th{text-align:left;padding:10px 14px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);font-family:var(--head);}
+.lic-table td{padding:10px 14px;border-bottom:1px solid rgba(26,42,74,.5);}
+.lic-table tr:hover td{background:rgba(0,229,255,.03);}
+.badge{display:inline-block;padding:3px 10px;font-size:10px;letter-spacing:1px;text-transform:uppercase;font-family:var(--head);font-weight:600;}
+.badge-active{background:rgba(0,255,136,.1);color:var(--green);border:1px solid rgba(0,255,136,.3);}
+.badge-expired{background:rgba(255,60,110,.1);color:var(--red);border:1px solid rgba(255,60,110,.3);}
+.badge-day{background:rgba(255,204,0,.08);color:var(--yellow);border:1px solid rgba(255,204,0,.2);}
+.badge-week{background:rgba(0,229,255,.08);color:var(--accent);border:1px solid rgba(0,229,255,.2);}
+.badge-month{background:rgba(200,100,255,.08);color:#c864ff;border:1px solid rgba(200,100,255,.2);}
+.del-btn{background:transparent;border:1px solid rgba(255,60,110,.3);color:var(--red);padding:4px 10px;font-family:var(--mono);font-size:11px;cursor:pointer;transition:all .2s;}
+.del-btn:hover{background:rgba(255,60,110,.15);}
+.search-bar{width:100%;margin-bottom:16px;}
+.refresh-btn{background:transparent;border:1px solid var(--border);color:var(--muted);padding:8px 16px;font-family:var(--mono);font-size:11px;cursor:pointer;letter-spacing:2px;transition:all .2s;}
+.refresh-btn:hover{border-color:var(--accent);color:var(--accent);}
+@media(max-width:600px){.create-row{grid-template-columns:1fr;}.stats-row{grid-template-columns:1fr;}.auth-box{padding:28px 20px;}}
+</style>
+</head>
+<body>
+<div id="auth-page" class="page">
+  <div class="auth-box">
+    <div class="logo">License<span>Vault</span></div>
+    <div class="subtitle">Admin Control Panel</div>
+    <div id="login-form">
+      <div class="error-msg" id="login-err"></div>
+      <div class="form-group"><label>Username</label><input type="text" id="l-user" placeholder="Enter username"/></div>
+      <div class="form-group"><label>Password</label><input type="password" id="l-pass" placeholder="Enter password"/></div>
+      <button class="btn" onclick="doLogin()">ACCESS SYSTEM</button>
+      <div class="switch-link">No account? <a onclick="showRegister()">Create one</a></div>
+    </div>
+    <div id="register-form" style="display:none">
+      <div class="error-msg" id="reg-err"></div>
+      <div class="success-msg" id="reg-ok"></div>
+      <div class="form-group"><label>Username (min 6)</label><input type="text" id="r-user" placeholder="Choose username"/></div>
+      <div class="form-group"><label>Password (min 6)</label><input type="password" id="r-pass" placeholder="Choose password"/></div>
+      <div class="form-group"><label>Confirm Password</label><input type="password" id="r-pass2" placeholder="Repeat password"/></div>
+      <div class="form-group"><label>Security Question</label>
+        <select id="r-question">
+          <option value="">— Select —</option>
+          <option>What was your first pet's name?</option>
+          <option>What city were you born in?</option>
+          <option>What is your mother's maiden name?</option>
+          <option>What was your first school's name?</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Security Answer</label><input type="text" id="r-answer" placeholder="Your answer"/></div>
+      <button class="btn" onclick="doRegister()">CREATE ACCOUNT</button>
+      <div class="switch-link">Have account? <a onclick="showLogin()">Sign in</a></div>
+    </div>
+  </div>
+</div>
+
+<div id="dash-page" class="page">
+  <div class="topbar">
+    <div class="topbar-logo">License<span>Vault</span></div>
+    <div class="user-info">
+      <span>Logged in as <strong id="dash-user">—</strong></span>
+      <button class="logout-btn" onclick="doLogout()">LOGOUT</button>
+    </div>
+  </div>
+  <div class="dash-body">
+    <div class="stats-row">
+      <div class="stat-card c1"><div class="stat-num" id="stat-total">0</div><div class="stat-label">Total Licenses</div></div>
+      <div class="stat-card c2"><div class="stat-num" id="stat-active">0</div><div class="stat-label">Active</div></div>
+      <div class="stat-card c3"><div class="stat-num" id="stat-expired">0</div><div class="stat-label">Expired</div></div>
+    </div>
+    <div class="section">
+      <div class="section-header"><div class="section-title">Generate Licenses</div></div>
+      <div class="section-body">
+        <div class="error-msg" id="gen-err"></div>
+        <div class="create-row">
+          <div class="form-group" style="margin:0"><label>Duration</label>
+            <select id="gen-duration"><option value="day">1 Day</option><option value="week">1 Week</option><option value="month">1 Month</option></select>
+          </div>
+          <div class="form-group" style="margin:0"><label>Count (1-100)</label><input type="number" id="gen-count" value="1" min="1" max="100"/></div>
+          <button class="btn" style="width:auto;padding:12px 28px" onclick="generateLicenses()">GENERATE</button>
+        </div>
+        <div class="codes-output" id="codes-output">
+          <div style="font-size:11px;letter-spacing:2px;color:var(--muted);text-transform:uppercase">Generated — Click to copy</div>
+          <div class="code-list" id="code-list"></div>
+        </div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">License Database</div>
+        <button class="refresh-btn" onclick="loadLicenses()">↻ REFRESH</button>
+      </div>
+      <div class="section-body">
+        <input class="search-bar" id="search-input" type="text" placeholder="Search by code..." oninput="filterTable()"/>
+        <div style="overflow-x:auto">
+          <table class="lic-table">
+            <thead><tr><th>Code</th><th>Duration</th><th>Status</th><th>Expires</th><th>Created</th><th></th></tr></thead>
+            <tbody id="lic-tbody"><tr><td colspan="6" style="color:var(--muted);padding:20px;text-align:center">Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API=window.location.origin;
+let TOKEN=localStorage.getItem('lv_token')||'';
+let ALL=[];
+window.onload=()=>{if(TOKEN){showDashboard(localStorage.getItem('lv_user')||'');}};
+function showRegister(){document.getElementById('login-form').style.display='none';document.getElementById('register-form').style.display='block';clearMsg();}
+function showLogin(){document.getElementById('register-form').style.display='none';document.getElementById('login-form').style.display='block';clearMsg();}
+function clearMsg(){['login-err','reg-err','reg-ok','gen-err'].forEach(id=>{const e=document.getElementById(id);if(e){e.style.display='none';e.textContent='';};});}
+function showErr(id,msg){const e=document.getElementById(id);e.textContent=msg;e.style.display='block';}
+function showOk(id,msg){const e=document.getElementById(id);e.textContent=msg;e.style.display='block';}
+async function doLogin(){
+  clearMsg();
+  const username=document.getElementById('l-user').value.trim();
+  const password=document.getElementById('l-pass').value;
+  if(!username||!password)return showErr('login-err','Fill all fields');
+  try{
+    const res=await fetch(`${API}/admin/login`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})});
+    const data=await res.json();
+    if(!res.ok)return showErr('login-err',data.detail||'Login failed');
+    TOKEN=data.token;localStorage.setItem('lv_token',TOKEN);localStorage.setItem('lv_user',data.username);
+    showDashboard(data.username);
+  }catch(e){showErr('login-err','Connection error');}
+}
+async function doRegister(){
+  clearMsg();
+  const username=document.getElementById('r-user').value.trim();
+  const password=document.getElementById('r-pass').value;
+  const confirm_password=document.getElementById('r-pass2').value;
+  const security_question=document.getElementById('r-question').value;
+  const security_answer=document.getElementById('r-answer').value.trim();
+  if(!username||!password||!confirm_password||!security_question||!security_answer)return showErr('reg-err','Fill all fields');
+  try{
+    const res=await fetch(`${API}/admin/register`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password,confirm_password,security_question,security_answer})});
+    const data=await res.json();
+    if(!res.ok)return showErr('reg-err',data.detail||'Failed');
+    showOk('reg-ok','Account created! Redirecting...');
+    setTimeout(()=>{showLogin();document.getElementById('l-user').value=username;},1500);
+  }catch(e){showErr('reg-err','Connection error');}
+}
+function showDashboard(username){
+  document.getElementById('auth-page').style.display='none';
+  document.getElementById('dash-page').style.display='block';
+  document.getElementById('dash-user').textContent=username;
+  loadLicenses();
+}
+function doLogout(){TOKEN='';localStorage.removeItem('lv_token');localStorage.removeItem('lv_user');document.getElementById('dash-page').style.display='none';document.getElementById('auth-page').style.display='flex';showLogin();}
+async function generateLicenses(){
+  clearMsg();
+  const duration=document.getElementById('gen-duration').value;
+  const count=parseInt(document.getElementById('gen-count').value);
+  try{
+    const res=await fetch(`${API}/admin/create-license`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:TOKEN,duration,count})});
+    const data=await res.json();
+    if(!res.ok)return showErr('gen-err',data.detail||'Error');
+    const list=document.getElementById('code-list');
+    list.innerHTML='';
+    data.codes.forEach(code=>{
+      const el=document.createElement('div');el.className='code-badge';el.textContent=code;
+      el.onclick=()=>navigator.clipboard.writeText(code);list.appendChild(el);
+    });
+    document.getElementById('codes-output').style.display='block';
+    loadLicenses();
+  }catch(e){showErr('gen-err','Connection error');}
+}
+async function loadLicenses(){
+  try{
+    const res=await fetch(`${API}/admin/list-licenses`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:TOKEN})});
+    const data=await res.json();
+    if(!res.ok){if(res.status===401)doLogout();return;}
+    ALL=data.licenses;renderTable(ALL);updateStats(ALL);
+  }catch(e){}
+}
+function updateStats(licenses){
+  const now=new Date();
+  const active=licenses.filter(l=>l.is_active&&new Date(l.expires_at)>now).length;
+  document.getElementById('stat-total').textContent=licenses.length;
+  document.getElementById('stat-active').textContent=active;
+  document.getElementById('stat-expired').textContent=licenses.length-active;
+}
+function renderTable(licenses){
+  const tbody=document.getElementById('lic-tbody');
+  if(!licenses.length){tbody.innerHTML='<tr><td colspan="6" style="color:var(--muted);padding:24px;text-align:center">No licenses yet</td></tr>';return;}
+  const now=new Date();
+  tbody.innerHTML=licenses.map(l=>{
+    const expired=!l.is_active||new Date(l.expires_at)<=now;
+    const status=expired?'<span class="badge badge-expired">Expired</span>':'<span class="badge badge-active">Active</span>';
+    const dur=`<span class="badge badge-${l.duration_type}">${l.duration_type}</span>`;
+    return `<tr>
+      <td style="color:var(--accent);letter-spacing:1px">${l.code}</td>
+      <td>${dur}</td><td>${status}</td>
+      <td style="font-size:12px">${new Date(l.expires_at).toLocaleString()}</td>
+      <td style="color:var(--muted);font-size:12px">${new Date(l.created_at).toLocaleDateString()}</td>
+      <td><button class="del-btn" onclick="deleteLicense('${l.code}')">DELETE</button></td>
+    </tr>`;
+  }).join('');
+}
+function filterTable(){const q=document.getElementById('search-input').value.toLowerCase();renderTable(ALL.filter(l=>l.code.toLowerCase().includes(q)));}
+async function deleteLicense(code){
+  if(!confirm(`Delete ${code}?`))return;
+  try{await fetch(`${API}/admin/delete-license`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:TOKEN,code})});loadLicenses();}catch(e){}
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){
+    if(document.getElementById('login-form').style.display!=='none')doLogin();
+    else if(document.getElementById('register-form').style.display!=='none')doRegister();
+  }
+});
+</script>
+</body>
+</html>
